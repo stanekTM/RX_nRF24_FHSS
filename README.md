@@ -3,7 +3,7 @@ RC receiver with frequency hopping (FHSS) and telemetry (Auto-ACK Payload), buil
 
 ## Features and functions
 * **FHSS** Rapid hopping between 4 strong RF channels (12, 40, 76, 88) outside the main WiFi frequencies.
-* **Transmission rate** 1 Mbps (for full support of the newer nRF52 generation).
+* **Transmission rate** 1 Mbps (for support of the newer nRF52 generation).
 * **Constant latency / period** 4.5 ms (222 Hz).
 * **Fail-Safe**
   * Writing servo emergency positions to EEPROM memory (triggered from the transmitter).
