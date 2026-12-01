@@ -1,8 +1,9 @@
-#ifndef __Config_h__
-#define __Config_h__
+#ifndef __config_h__
+#define __config_h__
 
 #include <Arduino.h>
 #include <stdint.h>
+#include <Servo.h> // Standardní knihovna Arduino
 
 /*
 **********************************************************************************************************
@@ -36,17 +37,17 @@ Setting motor limits in % (0 to 100)
 **********************************************************************************************************
 */
 
-//******************************************************************
+//***************************************************************
 // Custom receiver configuration
-//******************************************************************
+//***************************************************************
 //#define BLANIK_L13      // Glider Let L-13 Blaník (4 servos)
 #define FERARI_F40      // Ferari F-40 (1 motor + 1 servo)
 //#define BUGGY_1_32      // Buggy 1:32 (2 motors)
 //#define EACHINE_MONSTER // Eachine Monster (2 motors with mix)
 
-//***********************************
+//===================================
 // Glider Let L-13 Blaník (4 servos)
-//***********************************
+//===================================
 #if defined(BLANIK_L13)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -54,9 +55,9 @@ Setting motor limits in % (0 to 100)
   const uint8_t servo_pins[] = {2, 3, 4, 5};
 #endif
 
-//*********************************
+//=================================
 // Ferari F-40 (1 motor + 1 servo)
-//*********************************
+//=================================
 #if defined(FERARI_F40)
   #define PIN_LED  13
   #define PIN_BATTERY_A1  A7
@@ -74,9 +75,9 @@ Setting motor limits in % (0 to 100)
   #define BRAKE_MOTOR_T2     0
 #endif
 
-//***********************
+//=======================
 // Buggy 1:32 (2 motors)
-//***********************
+//=======================
 #if defined(BUGGY_1_32)
   #define PIN_LED  2
   #define PIN_BATTERY_A1  A7
@@ -99,9 +100,9 @@ Setting motor limits in % (0 to 100)
   #define BRAKE_MOTOR_T1     0
 #endif
 
-//*************************************
+//=====================================
 // Eachine Monster (2 motors with mix)
-//*************************************
+//=====================================
 #if defined(EACHINE_MONSTER)
   #define PIN_LED  2
   #define BATT_VOLTAGE_A1  4.2
@@ -131,9 +132,9 @@ Setting motor limits in % (0 to 100)
 //#define MOTOR_T2_T1    // 2 motors (option to mixing)
 //#define MOTOR_T2_SERVO // 1 motor + up to 12 servos
 
-//*******************
+//===================
 // Up to 12 servos
-//*******************
+//===================
 #if defined(SERVO_P)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -141,9 +142,9 @@ Setting motor limits in % (0 to 100)
   const uint8_t servo_pins[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
 #endif
 
-//*****************************
+//=============================
 // 2 motors (option to mixing)
-//*****************************
+//=============================
 #if defined(MOTOR_T2_T1)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -165,9 +166,9 @@ Setting motor limits in % (0 to 100)
   #define BRAKE_MOTOR_T1     0
 #endif
 
-//***************************
+//===========================
 // 1 motor + up to 12 servos
-//***************************
+//===========================
 #if defined(MOTOR_T2_SERVO)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -191,9 +192,9 @@ Setting motor limits in % (0 to 100)
 //#define MOTOR_T2_T4       // 2 motors (option to mixing)
 //#define MOTOR_T2_T4_SERVO // 2 motors (option to mixing) + up to 10 servos
 
-//********************
+//====================
 // Up to 14 servos
-//********************
+//====================
 #if defined(SERVO_PB)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -201,9 +202,9 @@ Setting motor limits in % (0 to 100)
   const uint8_t servo_pins[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
 #endif
 
-//*****************************
+//=============================
 // 2 motors (option to mixing)
-//*****************************
+//=============================
 #if defined(MOTOR_T1_T4)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -225,9 +226,9 @@ Setting motor limits in % (0 to 100)
   #define BRAKE_MOTOR_T4     0
 #endif
 
-//*****************************
+//=============================
 // 2 motors (option to mixing)
-//*****************************
+//=============================
 #if defined(MOTOR_T2_T4)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -249,9 +250,9 @@ Setting motor limits in % (0 to 100)
   #define BRAKE_MOTOR_T4     0
 #endif
 
-//***********************************************
+//===============================================
 // 2 motors (option to mixing) + up to 10 servos
-//***********************************************
+//===============================================
 #if defined(MOTOR_T2_T4_SERVO)
   #define BATT_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
@@ -274,7 +275,8 @@ Setting motor limits in % (0 to 100)
   #define MAX_REV_MOTOR_T4   100
   #define BRAKE_MOTOR_T4     0
 #endif
-// End of receiver configuration ***************************************************************
+// End of receiver configuration
+//**********************************************************************************************
 
 // Pokud nepotřebujeme motory, nastavíme výchozí hodnotu na 0
 #ifndef NUM_MOTORS
@@ -287,18 +289,48 @@ Setting motor limits in % (0 to 100)
 // Pokud potřebujeme serva, spočítáme je z pole a vytvoříme objekty
 #else
   const uint8_t NUM_SERVOS = sizeof(servo_pins);
+  // Inicializace ovladače serv
   Servo servo[NUM_SERVOS];
 #endif
 
 // Finální matematický součet kanálů pro rádio struktury
 const uint8_t num_rc_channels = NUM_MOTORS + NUM_SERVOS;
 
+// Proměnné pro přepočet limitů motoru z %
+#if defined(MOTOR_T2)
+  uint8_t reaction_motor_t2;
+  uint8_t max_fwd_motor_t2;
+  uint8_t max_rev_motor_t2;
+  uint8_t brake_motor_t2;
+#endif
+#if defined(MOTOR_T1)
+  uint8_t reaction_motor_t1;
+  uint8_t max_fwd_motor_t1;
+  uint8_t max_rev_motor_t1;
+  uint8_t brake_motor_t1;
+#endif
+#if defined(MOTOR_T4)
+  uint8_t reaction_motor_t4;
+  uint8_t max_fwd_motor_t4;
+  uint8_t max_rev_motor_t4;
+  uint8_t brake_motor_t4;
+#endif
+
+// Měření napětí baterií
+uint32_t batt_timer = 0; // Časovač měření baterií
+bool low_batt_flag = false; // Příznak vybité baterie A1 a A2
+
+// Permanentní paměť EEPROM
+uint16_t eeprom_fail_safe_data[NUM_SERVOS]; // Pole pro uložení / načtení nouzových poloh serv
+const int EEPROM_ADDRESS = 10; // Adresa v paměti EEPROM, kam se konfigurace ukládá
+bool lock_repeated_writing = false; // Zámek chránící procesor před cyklickým přepisováním EEPROM
+
 // Nastavení mrtvého pásma nekvalitních potenciometrů RC vysílače pro řízení motoru
 #define DEAD_ZONE  15
 
-// Nastavení hodnoty rozsahu regulace
+// Nastavení rozsahu regulace
 #define MIN_CONTROL_VAL  1000
 #define MID_CONTROL_VAL  1500
 #define MAX_CONTROL_VAL  2000
 
-#endif // Konec __Config_h__
+#endif // Konec __config_h__

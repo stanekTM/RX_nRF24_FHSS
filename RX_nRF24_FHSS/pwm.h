@@ -1,5 +1,5 @@
-#ifndef __PWM_h__
-#define __PWM_h__
+#ifndef __pwm_h__
+#define __pwm_h__
 
 #include <Arduino.h>
 #include <stdint.h>
@@ -208,4 +208,4 @@ inline void set_PWM_prescaler(const uint8_t pin, uint16_t prescale)
   #endif
 }
 
-#endif // Konec __PWM_h__
+#endif // Konec __pwm_h__

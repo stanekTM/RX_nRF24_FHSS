@@ -1,5 +1,5 @@
-#ifndef __Pins_h__
-#define __Pins_h__
+#ifndef __pins_h__
+#define __pins_h__
 
 #include <Arduino.h>
 #include <stdint.h>
@@ -82,4 +82,4 @@ ADC7   -  A7
 // SOFT_SPI_MOSI_PIN  A3
 // SOFT_SPI_MISO_PIN  A4
 
-#endif // Konec __Pins_h__
+#endif // Konec __pins_h__

@@ -1,25 +1,3 @@
-#include "PWM.h"
-
-// Globální proměnné pro přepočet limitů motoru z %
-#if defined(MOTOR_T2)
-  uint8_t reaction_motor_t2;
-  uint8_t max_fwd_motor_t2;
-  uint8_t max_rev_motor_t2;
-  uint8_t brake_motor_t2;
-#endif
-#if defined(MOTOR_T1)
-  uint8_t reaction_motor_t1;
-  uint8_t max_fwd_motor_t1;
-  uint8_t max_rev_motor_t1;
-  uint8_t brake_motor_t1;
-#endif
-#if defined(MOTOR_T4)
-  uint8_t reaction_motor_t4;
-  uint8_t max_fwd_motor_t4;
-  uint8_t max_rev_motor_t4;
-  uint8_t brake_motor_t4;
-#endif
-
 //*********************
 // Inicializace motorů
 //*********************

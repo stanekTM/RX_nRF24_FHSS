@@ -42,7 +42,7 @@ We use software SPI. The instructions are [**here**](https://nrf24.github.io/RF2
 #define SOFT_SPI_MISO_PIN  A4
 ```
 
-Examples in the [**Config.h**](RX_nRF24_FHSS/Config.h) file
+Examples in the [**config.h**](RX_nRF24_FHSS/config.h) file
 ```cpp
 #define PIN_LED        2  // Define a pin other than A5
 #define PIN_BATTERY_A1 A7 // Define an analog pin other than A6 (only A5 or A7 available)
