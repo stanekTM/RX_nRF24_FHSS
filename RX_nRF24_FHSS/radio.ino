@@ -74,7 +74,7 @@ void manage_rf_link()
   // SCÉNÁŘ C: Aktivace Fail-Safe (uplynulo více než 400 ms bez dat, pro rychlé zastavení motorů)
   if (millis() - signal_loss_timeout >= 400)
   {
-    set_fail_safe(); // Nastavit nouzové polohy z paměti EEPROM
+    set_fail_safe(); // Nastavit nouzové polohy
     
     tx_telemetry_data.rssi = 0; // Při totálním výpadku signálu vynutíme nulu
     

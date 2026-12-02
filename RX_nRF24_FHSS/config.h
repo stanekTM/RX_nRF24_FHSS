@@ -323,7 +323,7 @@ bool low_batt_flag = false; // Příznak vybité baterie A1 a A2
 // Permanentní paměť EEPROM
 uint16_t eeprom_fail_safe_data[NUM_SERVOS]; // Pole pro uložení / načtení nouzových poloh serv
 const int EEPROM_ADDRESS = 10; // Adresa v paměti EEPROM, kam se konfigurace ukládá
-bool lock_repeated_writing = false; // Zámek chránící procesor před cyklickým přepisováním EEPROM
+bool lock_repeated_writing = false; // Zámek chránící procesor před opakovaným zápisem do EEPROM
 
 // Nastavení mrtvého pásma nekvalitních potenciometrů RC vysílače pro řízení motoru
 #define DEAD_ZONE  15

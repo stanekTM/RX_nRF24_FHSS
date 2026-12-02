@@ -25,17 +25,17 @@ Note: We use software SPI. Instructions in the "pins.h" file
 #include "pwm.h"
 
 // Prototypy všech funkcí na začátku, aby je smyčka správně viděla
-void get_fail_safe_from_eeprom();
-void write_fail_safe_to_eeprom();
-void set_fail_safe();
-void motor_init();
-void motor_control();
-void servo_init();
-void servo_control();
 void radio_init();
 void manage_rf_link();
 void calculate_rssi_link();
+void servo_init();
+void servo_control();
+void motor_init();
+void motor_control();
 void read_batt();
+void read_fail_safe_eeprom();
+void save_fail_safe_eeprom();
+void set_fail_safe();
 void blink(const uint8_t pin, uint32_t interval);
 
 //***************************************
@@ -54,8 +54,8 @@ void setup()
     pinMode(PIN_BATTERY_A2, INPUT);
   #endif
   
-  // Získat nouzové polohy z paměti EEPROM
-  get_fail_safe_from_eeprom();
+  // Načíst nouzové polohy serv z EEPROM
+  read_fail_safe_eeprom();
   
   // Inicializace motorů
   motor_init();
@@ -91,8 +91,8 @@ void loop()
   // Měření kvality signálu RSSI
   calculate_rssi_link();
   
-  // Zapsat nouzové polohy do paměti EEPROM
-  write_fail_safe_to_eeprom();
+  // Uložit nouzové polohy serv do EEPROM
+  save_fail_safe_eeprom();
   
   // Měření napětí baterií
   read_batt();
