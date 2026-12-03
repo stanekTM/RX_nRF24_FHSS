@@ -275,8 +275,19 @@ Setting motor limits in % (0 to 100)
   #define MAX_REV_MOTOR_T4   100
   #define BRAKE_MOTOR_T4     0
 #endif
+//===============================================
+
+// Control range (1000 to 2000 us)
+#define MIN_CONTROL_VAL  1000
+#define MID_CONTROL_VAL  1500
+#define MAX_CONTROL_VAL  2000
+
+// Set if the RC transmitter does not have a middle dead zone. Eliminates random ADC noise (the motors are at rest)
+#define DEAD_ZONE  10
+
 // End of receiver configuration
-//**********************************************************************************************
+//=================================================================================================================
+// Other configurations, variables
 
 // Pokud nepotřebujeme motory, nastavíme výchozí hodnotu na 0
 #ifndef NUM_MOTORS
@@ -324,13 +335,5 @@ bool low_batt_flag = false; // Příznak vybité baterie A1 a A2
 uint16_t eeprom_fail_safe_data[NUM_SERVOS]; // Pole pro uložení / načtení nouzových poloh serv
 const int EEPROM_ADDRESS = 10; // Adresa v paměti EEPROM, kam se konfigurace ukládá
 bool lock_repeated_writing = false; // Zámek chránící procesor před opakovaným zápisem do EEPROM
-
-// Nastavení mrtvého pásma nekvalitních potenciometrů RC vysílače pro řízení motoru
-#define DEAD_ZONE  15
-
-// Nastavení rozsahu regulace
-#define MIN_CONTROL_VAL  1000
-#define MID_CONTROL_VAL  1500
-#define MAX_CONTROL_VAL  2000
 
 #endif // Konec __config_h__
