@@ -274,7 +274,9 @@ Setting motor limits in % (0 to 100)
   #define BRAKE_MOTOR_T4     0
 #endif
 
-//=================================
+//*********************************
+// Other configurations, variables
+//*********************************
 // Control range (1000 to 2000 us)
 #define MIN_CONTROL_VAL  1000
 #define MID_CONTROL_VAL  1500
@@ -283,9 +285,6 @@ Setting motor limits in % (0 to 100)
 // Setting the center dead zone to eliminate random ADC noise or when motors generate sound in neutral
 #define DEAD_ZONE  10
 
-//************************************************************
-// Other configurations, variables
-//************************************************************
 // Pokud nepotřebujeme motory, nastavíme výchozí hodnotu na 0
 #ifndef NUM_MOTORS
   #define NUM_MOTORS  0
