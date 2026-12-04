@@ -48,12 +48,10 @@ Examples in the [**config.h**](RX_nRF24_FHSS/config.h) file
 #define PIN_BATTERY_A1 A7 // Define an analog pin other than A6 (only A5 or A7 available)
 #define PIN_BATTERY_A2 A6 // Define an analog pin other than A7 (only A5 or A6 available)
 
-#define BATT_VOLTAGE_A1      4.2  // Set the maximum nominal voltage for battery A1
-#define MONITORED_VOLTAGE_A1 3.45 // Set minimum alarm voltage for battery A1
+#define BATTERY_A2        // Option to add a second battery
 
-#define BATTERY_A2               // Option to add a second battery
-#define BATT_VOLTAGE_A2      8.4 // Set the maximum nominal voltage for battery A2
-#define MONITORED_VOLTAGE_A2 6.9 // Set minimum alarm voltage for battery A2
+#define BATT_VOLTAGE       4.2  // Set the maximum rated voltage A1 or A2 for the receiver battery
+#define MONITORED_VOLTAGE  3.45 // Set the minimum voltage A1 or A2 for the receiver battery alarm
 
 #define SERVO                             // Define servo outputs (up to 14 servos, ATmega328PB only)
 const uint8_t servo_pins[] = {2, 3, ...}; // Select pins for servos

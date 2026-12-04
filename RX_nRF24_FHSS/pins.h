@@ -4,42 +4,6 @@
 #include <Arduino.h>
 #include <stdint.h>
 
-/*
-*************************************************************************************************
-Přehled pinů ATmega328P/PB
-*************************************************************************************************
-PD0 - D0  PWM ATmega328PB (Timer 3 - RX serial, knihovna Servo dalších 12 kanálů)
-PD1 - D1  PWM ATmega328PB (Timer 4 - TX serial)
-PD2 - D2  PWM ATmega328PB (Timer 3 - knihovna Servo dalších 12 kanálů, sdílený pin na Timeru 4)
-PD3 - D3  PWM             (Timer 2)
-PD4 - D4
-PD5 - D5  PWM             (Timer 0 - funkce delay, millis, micros a delayMicroseconds)
-PD6 - D6  PWM             (Timer 0 - funkce delay, millis, micros a delayMicroseconds)
-PD7 - D7
-PB0 - D8
-PB1 - D9  PWM             (Timer 1 - knihovna Servo do 12 kanálů)
-PB2 - D10 PWM             (Timer 1 - knihovna Servo do 12 kanálů)
-PB3 - D11 PWM MOSI        (Timer 2)
-PB4 - D12     MISO
-PB5 - D13     SCK
-PC0 - D14/A0
-PC1 - D15/A1
-PC2 - D16/A2
-PC3 - D17/A3
-PC4 - D18/A4  SDA
-PC5 - D19/A5  SCL
-PB6 - D20     XTAL1
-PB7 - D21     XTAL2
-PC6 - D22     RESET
-PE0 - D23     ATmega328PB
-PE1 - D24     ATmega328PB
-PE2 - D25/A6  ATmega328PB
-PE3 - D26/A7  ATmega328PB
-ADC6   -  A6
-ADC7   -  A7
-*************************************************************************************************
-*/
-
 // Motor / Timer 2
 #if defined(MOTOR_T2)
   #define PIN_T2_FWD  3
@@ -81,5 +45,41 @@ ADC7   -  A7
 // SOFT_SPI_SCK_PIN   A2
 // SOFT_SPI_MOSI_PIN  A3
 // SOFT_SPI_MISO_PIN  A4
+
+/*
+*************************************************************************************************
+Přehled pinů ATmega328P/PB
+*************************************************************************************************
+PD0 - D0  PWM ATmega328PB (Timer 3 - RX serial, knihovna Servo dalších 12 kanálů)
+PD1 - D1  PWM ATmega328PB (Timer 4 - TX serial)
+PD2 - D2  PWM ATmega328PB (Timer 3 - knihovna Servo dalších 12 kanálů, sdílený pin na Timeru 4)
+PD3 - D3  PWM             (Timer 2)
+PD4 - D4
+PD5 - D5  PWM             (Timer 0 - funkce delay, millis, micros a delayMicroseconds)
+PD6 - D6  PWM             (Timer 0 - funkce delay, millis, micros a delayMicroseconds)
+PD7 - D7
+PB0 - D8
+PB1 - D9  PWM             (Timer 1 - knihovna Servo do 12 kanálů)
+PB2 - D10 PWM             (Timer 1 - knihovna Servo do 12 kanálů)
+PB3 - D11 PWM MOSI        (Timer 2)
+PB4 - D12     MISO
+PB5 - D13     SCK
+PC0 - D14/A0
+PC1 - D15/A1
+PC2 - D16/A2
+PC3 - D17/A3
+PC4 - D18/A4  SDA
+PC5 - D19/A5  SCL
+PB6 - D20     XTAL1
+PB7 - D21     XTAL2
+PC6 - D22     RESET
+PE0 - D23     ATmega328PB
+PE1 - D24     ATmega328PB
+PE2 - D25/A6  ATmega328PB
+PE3 - D26/A7  ATmega328PB
+ADC6   -  A6
+ADC7   -  A7
+*************************************************************************************************
+*/
 
 #endif // Konec __pins_h__
