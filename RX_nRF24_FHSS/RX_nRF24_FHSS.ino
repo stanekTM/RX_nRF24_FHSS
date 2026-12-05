@@ -24,7 +24,7 @@ Note: We use software SPI. Instructions in the "pins.h" file
 #include "pins.h"
 #include "pwm.h"
 
-// Prototypy všech funkcí na začátku, aby je smyčka správně viděla
+// Prototypy všech funkcí z vedlejších souborů, aby je kompilátor viděl v setup() i loop()
 void radio_init();
 void manage_rf_link();
 void calculate_rssi_link();

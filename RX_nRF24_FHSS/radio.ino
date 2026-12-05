@@ -13,7 +13,7 @@ void radio_init()
   radio.enableDynamicPayloads(); // Povolení automatického přizpůsobení délky paketů
   radio.enableAckPayload(); // Zapnutí funkce přibalování telemetrie do potvrzovacích ACK paketů
   
-  radio.setCRCLength(RF24_CRC_16);
+  radio.setCRCLength(RF24_CRC_16); // 16 bitový kontrolní součet pro vysokou odolnost proti rušení
   
   radio.openReadingPipe(1, rf_address); // Otevíráme Pipe 1 pro příjem dat (sjednoceno s parametrem writeAckPayload)
   
@@ -34,40 +34,38 @@ void manage_rf_link()
     // Stahujeme ze vzduchu přesnou reálnou délku paketu (data se do struktury rx_data uloží bez posunu)
     radio.read(&rx_data, radio.getDynamicPayloadSize());
     
-    packet_counter++; // Započítáme úspěšný paket do RSSI
+    packet_counter++; // Započítáme úspěšný paket do výpočtu RSSI
     
     // Reset hlídačů ztráty synchronizace a signálu na aktuální čas
     sync_loss_timeout = micros(); 
     signal_loss_timeout = millis();
     
-    // Okamžitá aktualizace motorů
+    // Okamžitá aktualizace motorů a serv podle nově přijatých dat
     motor_control();
-    
-    // Okamžitá aktualizace serv
     servo_control();
     
-    // Příprava telemetrie pro další paket na Pipe 1 (sjednoceno s openReadingPipe)
+    // Příprava čerstvé telemetrie pro další potvrzovací ACK paket na Pipe 1
     radio.writeAckPayload(1, &tx_telemetry_data, sizeof(tx_telemetry_data));
     
     // Synchronní FHSS krok na další RF kanál v tabulce
     fhss_index = (fhss_index + 1) % 4; // Posun indexu RF kanálu
     radio.setChannel(rf_channels[fhss_index]); // Nastavení RF kanálu na novou frekvenci
     
-    radio.startListening(); // Zapne příjem na novém FHSS kanálu čistě a bez parametrů
+    radio.startListening(); // Zapne příjem na novém FHSS kanálu čistě a bez parametrů (doporučeno pro klony)
   }
-  // SCÉNÁŘ B: Ztráta synchronizace (uplynulo více než 6 ms bez dat) spustí nouzové hledání
+  // SCÉNÁŘ B:  Ztráta synchronizace (uplynulo více než 6 ms bez dat) spustí nouzové hledání
   else if (micros() - sync_loss_timeout >= SYNC_LOSS)
   {
     // Rychlé nouzové asynchronní skenování RF kanálů každé 4.5 ms, aby se synchronizoval s krokem vysílače
     if (micros() - emergency_timer >= EMERGENCY_HOP)
     {
-      emergency_timer = micros(); // Reset časovače
+      emergency_timer = micros(); // Reset časovače nouzového skoku
       
       // Rychle skáčeme na další RF kanál za účelem synchronizace vysílače
       fhss_index = (fhss_index + 1) % 4; // Posun indexu RF kanálu
       radio.setChannel(rf_channels[fhss_index]); // Nastavení RF kanálu na novou frekvenci
       
-      radio.startListening(); // Zapne nouzový příjem čistě a bez parametrů
+      radio.startListening(); // Zapne nouzový příjem čistě a bez parametrů (doporučeno pro klony)
     }
   }
   
@@ -90,17 +88,17 @@ void manage_rf_link()
 //*****************************
 void calculate_rssi_link()
 {
-  // Každých 650 ms (okno pro 100 očekávaných paketů)
+  // Každých 650 ms odpovídá 100 očekávaným paketům
   if (millis() - rssi_timer >= 650)
   {
     rssi_timer = millis(); // Reset časovače
     
-    // Pojistka proti přetečení
+    // Pojistka proti překročení 100 %
     if (packet_counter > 100) packet_counter = 100;
     
-    // Počet paketů (0-100) je přímo výsledné procento
+    // Počet úspěšně přijatých paketů (0–100) udává přímo kvalitu signálu v procentech
     tx_telemetry_data.rssi = packet_counter; // Zápis RSSI do telemetrie zpětné vazby
     
-    packet_counter = 0; // Vynulování počítadla úspěšně přijatých paketů
+    packet_counter = 0; // Vynulování počítadla pro další měřicí cyklus
   }
 }

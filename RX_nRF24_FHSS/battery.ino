@@ -15,7 +15,7 @@ void read_batt()
     // Měření baterie A1
     tx_telemetry_data.batt_A1 = analogRead(PIN_BATTERY_A1) >> 2; // Převede 10-bit ADC rozsah (0 až 1023) na 8-bit rozsah telemetrie (0 až 255)
     
-    // Pokud napětí A1 klesne nebo byl alarm aktivní už dříve, uzamkneme stav vybité baterie
+    // Pokud napětí A1 klesne pod nastavenou mez, označíme baterii jako vybitou
     if (tx_telemetry_data.batt_A1 <= (256.0 / BATT_VOLTAGE) * MONITORED_VOLTAGE)
     {
       is_low_now = true;
@@ -25,7 +25,7 @@ void read_batt()
     #if defined(BATTERY_A2)
       tx_telemetry_data.batt_A2 = analogRead(PIN_BATTERY_A2) >> 2; // Převede 10-bit ADC rozsah (0 až 1023) na 8-bit rozsah telemetrie (0 až 255)
       
-      // Pokud napětí A1 klesne nebo byl alarm aktivní už dříve, uzamkneme stav vybité baterie
+      // Pokud napětí A2 klesne pod nastavenou mez, označíme baterii jako vybitou
       if (tx_telemetry_data.batt_A2 <= (256.0 / BATT_VOLTAGE) * MONITORED_VOLTAGE)
       {
         is_low_now = true;
