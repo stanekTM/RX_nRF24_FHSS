@@ -48,4 +48,12 @@ uint32_t signal_loss_timeout = 0;
 uint32_t rssi_timer = 0;    // Časovač měření RSSI
 uint8_t packet_counter = 0; // Počítadlo úspěšně přijatých paketů
 
+//**************************************
+// Pomocná funkce pro blikání LED diody
+//**************************************
+inline void blink(const uint8_t pin, uint32_t interval)
+{
+  digitalWrite(pin, (millis() / interval) % 2); // Zbytek po dělení časem (millis) určuje stav zapnuto/vypnuto
+}
+
 #endif // Konec __radio_h__

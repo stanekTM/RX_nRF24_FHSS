@@ -36,7 +36,6 @@ void read_batt();
 void read_fail_safe_eeprom();
 void save_fail_safe_eeprom();
 void set_fail_safe();
-void blink(const uint8_t pin, uint32_t interval);
 
 //***************************************
 // Hlavní konfigurace systému při startu
@@ -96,12 +95,4 @@ void loop()
   
   // Měření napětí baterií
   read_batt();
-}
-
-//*****************************************************
-// Funkce pro blikání LED diody bez zpoždění procesoru
-//*****************************************************
-void blink(const uint8_t pin, uint32_t interval)
-{
-  digitalWrite(pin, (millis() / interval) % 2); // Zbytek po dělení časem (millis) určuje stav zapnuto/vypnuto
 }
