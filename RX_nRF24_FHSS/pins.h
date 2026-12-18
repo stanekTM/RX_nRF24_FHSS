@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <stdint.h>
+#include "config.h"
 
 // Motor / Timer 2
 #if defined(MOTOR_T2)

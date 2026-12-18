@@ -31,6 +31,7 @@ void calculate_rssi_link();
 void servo_init();
 void servo_control();
 void motor_init();
+void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, uint8_t reaction, uint8_t max_fwd, uint8_t max_rev, uint8_t brake);
 void motor_control();
 void read_batt();
 void read_fail_safe_eeprom();
@@ -56,11 +57,11 @@ void setup()
   // Načíst nouzové polohy serv z EEPROM
   read_fail_safe_eeprom();
   
-  // Inicializace motorů
-  motor_init();
-  
   // Inicializace serv
   servo_init();
+  
+  // Inicializace motorů
+  motor_init();
   
   // Inicializace ovladače rádia
   radio_init();
@@ -81,7 +82,7 @@ void setup()
 //**********************************
 void loop()
 {
-  // Na začátku každé smyčky musíme "nakrmit psa", jinak se Arduino za 500 ms zresetuje
+  // 3. Na začátku každé smyčky musíme "nakrmit psa", jinak se Arduino za 500 ms zresetuje
   wdt_reset();
   
   // Příjem a vysílaní telemetrických dat

@@ -22,10 +22,7 @@ void servo_control()
     // Aktualizace polohy všech serv podle přijatých dat z vysílače
     for (uint8_t i = 0; i < NUM_SERVOS; i++)
     {
-      // Index [NUM_MOTORS + i] automaticky posouvá čtení kanálů až za kanály obsazené motory
-      servo[i].writeMicroseconds(rx_data.rc_data[NUM_MOTORS + i]);
-      
-      //Serial.printf("%d-%d\n", i, rx_data.rc_data[NUM_MOTORS + i]);
+      servo[i].writeMicroseconds(rx_data.rc_data[i]);
     }
   #endif
 }

@@ -10,7 +10,7 @@ RC receiver with frequency hopping (FHSS) and telemetry (Auto-ACK Payload), buil
   * In the event of a signal loss exceeding 400 ms, the receiver sets all servos to failsafe positions and the motors to a fixed neutral setting (1500 us, idling / brake).
 * **RC channels** from 2 to 14 with 16-bit pulse resolution (1000–2000 us).
   * Up to 14 PWM servo outputs (ATmega328PB only).
-  * 2 separate motor outputs, combination of 1 to 2 motor outputs with servo outputs or separate servo outputs.
+  * Separate outputs for servos and motors, or the option to combine both.
 * **Telemetry**
   * 2 analog inputs with 8-bit resolution (0–255).
   * RSSI counting successfully delivered packets with 8-bit resolution limited to (0–100).
@@ -44,29 +44,32 @@ We use software SPI. The instructions are [**here**](https://nrf24.github.io/RF2
 
 Examples in the [**config.h**](RX_nRF24_FHSS/config.h) file
 ```cpp
-#define PIN_LED        2  // Define a pin other than A5
-#define PIN_BATTERY_A1 A7 // Define an analog pin other than A6 (only A5 or A7 available)
-#define PIN_BATTERY_A2 A6 // Define an analog pin other than A7 (only A5 or A6 available)
+#define PIN_LED         2  // Custom pin for LED diode (default is A5)
+#define PIN_BATTERY_A1  A7 // Custom analog pin for battery A1 (default is A6, only A5 or A7 available)
+#define PIN_BATTERY_A2  A6 // Custom analog pin for battery A2 (default is A7, only A5 or A6 available)
 
-#define BATTERY_A2        // Option to add a second battery
+#define BATT_VOLTAGE_A1       4.2  // Maximum rated voltage of battery A1 (e.g., 1S LiPo)
+#define MONITORED_VOLTAGE_A1  3.45 // Minimum voltage of battery A1 to trigger alarm
 
-#define BATT_VOLTAGE       4.2  // Set the maximum rated voltage A1 or A2 for the receiver battery
-#define MONITORED_VOLTAGE  3.45 // Set the minimum voltage A1 or A2 for the receiver battery alarm
+// If the profile also uses a second battery, add:
+#define BATTERY_A2                // Enables measurement of the second battery A2
+#define BATT_VOLTAGE_A2       8.4 // Maximum rated voltage of battery A2 (e.g., 2S LiPo)
+#define MONITORED_VOLTAGE_A2  6.9 // Minimum voltage of battery A2 to trigger alarm
 
-#define SERVO                             // Define servo outputs (up to 14 servos, ATmega328PB only)
-const uint8_t servo_pins[] = {2, 3, ...}; // Select pins for servos
+#define SERVO                             // Enables servo outputs (up to 14 servos, ATmega328PB only)
+const uint8_t servo_pins[] = {2, 3, ...}; // Selection of output pins for connected servos
 
-#define MIX_TANK // Option to add a Tank / Arcade mix for two motors
+#define NUM_MOTORS // Number of connected motors (1 to 2)
 
-#define NUM_MOTORS 1 to 2 // Define the number of motors
+#define MIX_TANK   // Enables tank / arcade mix for two motors
 
-#define TIMER..30HZ to 31250HZ // Frequency setting according to motor type
+#define TIMER.._30HZ to 31250HZ // Sets timer PWM frequency according to motor type
 
 // Setting motor limits in % (0 to 100)
-#define REACTION_MOTOR   15  // Motor starting response. Prevents initial magnetic resistance of the rotor
-#define MAX_FWD_MOTOR_T2 100 // Maximum permitted power for the forward direction
-#define MAX_REV_MOTOR_T2 50  // Maximum permitted power for the reverse direction (e.g., safer reversing)
-#define BRAKE_MOTOR_T2   0   // Braking force during stopping (0 = idling, 100 = maximum brake)
+#define REACTION_MOTOR_T2 15  // Motor starting response. Prevents initial magnetic resistance of the rotor
+#define MAX_FWD_MOTOR_T2  100 // Maximum permitted power for the forward direction
+#define MAX_REV_MOTOR_T2  50  // Maximum permitted power for the reverse direction (e.g., safer reversing)
+#define BRAKE_MOTOR_T2    0   // Braking force during stopping (0 = idling, 100 = maximum brake)
 ```
 
 ## Photo gallery and video samples

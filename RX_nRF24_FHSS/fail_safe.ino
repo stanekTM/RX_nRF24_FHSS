@@ -8,11 +8,10 @@ void read_fail_safe_eeprom()
   #if defined(SERVO)
     for (uint8_t i = 0; i < NUM_SERVOS; i++)
     {
-      // Pokud jsou data v EEPROM prázdná (nový procesor), poškozená nebo mimo standardní RC rozsah 1000 až 2000 us, nastavíme výchozí hodnotu na 1500 us
-      if (eeprom_fail_safe_data[i] == 65535 || eeprom_fail_safe_data[i] < MIN_CONTROL_VAL || eeprom_fail_safe_data[i] > MAX_CONTROL_VAL)
-      {
-        eeprom_fail_safe_data[i] = MID_CONTROL_VAL;
-      }
+      // Pokud jsou data v EEPROM prázdná (nový procesor), poškozená nebo mimo standardní
+      // RC rozsah 1000 až 2000 us, nastavíme výchozí hodnotu na 1500 us
+      if (eeprom_fail_safe_data[i] == 65535 || eeprom_fail_safe_data[i] < MIN_CONTROL_VAL ||
+          eeprom_fail_safe_data[i] > MAX_CONTROL_VAL) eeprom_fail_safe_data[i] = MID_CONTROL_VAL;
     }
   #endif
 }
@@ -26,9 +25,8 @@ void set_fail_safe()
   #if NUM_MOTORS > 0
     for (uint8_t i = 0; i < NUM_MOTORS; i++)
     {
-      rx_data.rc_data[i] = MID_CONTROL_VAL;
-      
-      //Serial.printf("%d-%d\n", i, rx_data.rc_data[i]);
+      // Index [NUM_SERVOS + i] posouvá čtení kanálů motorů až za kanály obsazené servy
+      rx_data.rc_data[NUM_SERVOS + i] = MID_CONTROL_VAL;
     }
     
     // Okamžitá aktualizace motorů
@@ -40,8 +38,6 @@ void set_fail_safe()
     {
       // Nastavíme nouzové polohy serv z EEPROM
       servo[i].writeMicroseconds(eeprom_fail_safe_data[i]);
-      
-      //Serial.printf("%d-%d\n", i, eeprom_fail_safe_data[i]);
     }
   #endif
 }
@@ -60,10 +56,7 @@ void save_fail_safe_eeprom()
       {
         for (uint8_t i = 0; i < NUM_SERVOS; i++)
         {
-          // Index [NUM_MOTORS + i] posouvá zápis dat až za kanály obsazené motory
-          eeprom_fail_safe_data[i] = rx_data.rc_data[NUM_MOTORS + i];
-          
-          //Serial.printf("%d-%d\n", i, eeprom_fail_safe_data[i]);
+          eeprom_fail_safe_data[i] = rx_data.rc_data[i];
         }
         
         // Uložení do EEPROM na adresu 10

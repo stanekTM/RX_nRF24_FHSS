@@ -24,11 +24,11 @@ void motor_init()
     pinMode(PIN_T2_FWD, OUTPUT);
     pinMode(PIN_T2_REW, OUTPUT);
     
-    // Automatický přepočet z % na rozsah 0 až 255
-    reaction_motor_t2 = (uint8_t)(REACTION_MOTOR_T2 * 2.55);
-    max_fwd_motor_t2  = (uint8_t)(MAX_FWD_MOTOR_T2 * 2.55);
-    max_rev_motor_t2  = (uint8_t)(MAX_REV_MOTOR_T2 * 2.55);
-    brake_motor_t2    = (uint8_t)(BRAKE_MOTOR_T2 * 2.55);
+    // Celočíselný přepočet z % na rozsah 0 až 255
+    reaction_motor_t2 = (REACTION_MOTOR_T2 * 255) / 100;
+    max_fwd_motor_t2  = (MAX_FWD_MOTOR_T2 * 255) / 100;
+    max_rev_motor_t2  = (MAX_REV_MOTOR_T2 * 255) / 100;
+    brake_motor_t2    = (BRAKE_MOTOR_T2 * 255) / 100;
   #endif // Konec MOTOR_T2
   
   // Motor / Timer 1
@@ -52,11 +52,11 @@ void motor_init()
     pinMode(PIN_T1_FWD, OUTPUT);
     pinMode(PIN_T1_REW, OUTPUT);
     
-    // Automatický přepočet z % na rozsah 0 až 255
-    reaction_motor_t1 = (uint8_t)(REACTION_MOTOR_T1 * 2.55);
-    max_fwd_motor_t1  = (uint8_t)(MAX_FWD_MOTOR_T1 * 2.55);
-    max_rev_motor_t1  = (uint8_t)(MAX_REV_MOTOR_T1 * 2.55);
-    brake_motor_t1    = (uint8_t)(BRAKE_MOTOR_T1 * 2.55);
+    // Celočíselný přepočet z % na rozsah 0 až 255
+    reaction_motor_t1 = (REACTION_MOTOR_T1 * 255) / 100;
+    max_fwd_motor_t1  = (MAX_FWD_MOTOR_T1 * 255) / 100;
+    max_rev_motor_t1  = (MAX_REV_MOTOR_T1 * 255) / 100;
+    brake_motor_t1    = (BRAKE_MOTOR_T1 * 255) / 100;
   #endif // Konec MOTOR_T1
   
   // Motor / Timer 4 (pouze ATmega328PB)
@@ -80,12 +80,40 @@ void motor_init()
     pinMode(PIN_T4_FWD, OUTPUT);
     pinMode(PIN_T4_REW, OUTPUT);
     
-    // Automatický přepočet z % na rozsah 0 až 255
-    reaction_motor_t4 = (uint8_t)(REACTION_MOTOR_T4 * 2.55);
-    max_fwd_motor_t4  = (uint8_t)(MAX_FWD_MOTOR_T4 * 2.55);
-    max_rev_motor_t4  = (uint8_t)(MAX_REV_MOTOR_T4 * 2.55);
-    brake_motor_t4    = (uint8_t)(BRAKE_MOTOR_T4 * 2.55);
+    // Celočíselný přepočet z % na rozsah 0 až 255
+    reaction_motor_t4 = (REACTION_MOTOR_T4 * 255) / 100;
+    max_fwd_motor_t4  = (MAX_FWD_MOTOR_T4 * 255) / 100;
+    max_rev_motor_t4  = (MAX_REV_MOTOR_T4 * 255) / 100;
+    brake_motor_t4    = (BRAKE_MOTOR_T4 * 255) / 100;
   #endif // Konec MOTOR_T4
+}
+
+//*************************************************
+// Pomocná funkce pro zápis PWM na konkrétní motor
+//*************************************************
+void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, 
+                         uint8_t reaction, uint8_t max_fwd, uint8_t max_rev, uint8_t brake)
+{
+  // Jízda vpřed
+  if (target > MID_CONTROL_VAL + DEAD_ZONE)
+  {
+    int16_t val = map(target, MID_CONTROL_VAL + DEAD_ZONE, MAX_CONTROL_VAL, reaction, max_fwd);
+    analogWrite(pin_fwd, constrain(val, reaction, max_fwd));
+    digitalWrite(pin_rew, LOW);
+  }
+  // Jízda vzad
+  else if (target < MID_CONTROL_VAL - DEAD_ZONE)
+  {
+    int16_t val = map(target, MID_CONTROL_VAL - DEAD_ZONE, MIN_CONTROL_VAL, reaction, max_rev);
+    analogWrite(pin_rew, constrain(val, reaction, max_rev));
+    digitalWrite(pin_fwd, LOW);
+  }
+  // Volnoběh / Brzda
+  else
+  {
+    analogWrite(pin_fwd, brake);
+    analogWrite(pin_rew, brake);
+  }
 }
 
 //*******************
@@ -93,72 +121,80 @@ void motor_init()
 //*******************
 void motor_control()
 {
-  // Deklarace cílových proměnných na začátku, aby byly dostupné všem blokům
-  #if defined(MOTOR_T2)
-    int16_t target_motor_t2 = MID_CONTROL_VAL;
-  #endif
-  #if defined(MOTOR_T1)
-    int16_t target_motor_t1 = MID_CONTROL_VAL;
-  #endif
-  #if defined(MOTOR_T4)
-    int16_t target_motor_t4 = MID_CONTROL_VAL;
-  #endif
-  
-  //************************
-  // Tankový / Arkádový mix
-  //************************
-  #if defined(MIX_TANK)
-    // Převod vstupů na bezpečné odchylky se znaménkem (-500 až +500) proti podtečení RAM.
-    // Od hodnoty (1000 až 2000) odečteme střed 1500. Získáme kladné nebo záporné číslo
-    int16_t throttle = (int16_t)rx_data.rc_data[0] - MID_CONTROL_VAL;     // Kanál 0 = plyn (vpřed / vzad)
-    int16_t steering = (int16_t)rx_data.rc_data[1] - MID_CONTROL_VAL; // Kanál 1 = řízení (doleva / doprava)
-    
-    // Výpočet arkádového mixu pro levý a pravý motor pásu tanku (-500 až +500).
-    // Při zatáčení doprava se levému pásu přidá a pravému ubere, což způsobí otočení modelu
-    int16_t left_mix = throttle + steering;
-    int16_t right_mix = throttle - steering;
-    
-    // Převod relativních odchylek zpět na standardní RC rozsah (1000 až 2000 us)
-    // Výběr jediné aktivní dvojice motorů pro tankový mix
-    #if defined(MOTOR_T2) && defined(MOTOR_T1)
-      target_motor_t2 = MID_CONTROL_VAL + left_mix;
-      target_motor_t1 = MID_CONTROL_VAL + right_mix;
-    #elif defined(MOTOR_T2) && defined(MOTOR_T4)
-      target_motor_t2 = MID_CONTROL_VAL + left_mix;
-      target_motor_t4 = MID_CONTROL_VAL + right_mix;
-    #elif defined(MOTOR_T1) && defined(MOTOR_T4)
-      target_motor_t1 = MID_CONTROL_VAL + left_mix;
-      target_motor_t4 = MID_CONTROL_VAL + right_mix;
+  #if NUM_MOTORS > 0
+    // Deklarace cílových proměnných pro aktivní motory
+    #if defined(MOTOR_T2)
+      int16_t target_motor_t2 = MID_CONTROL_VAL;
     #endif
-  // Normální ovládání bez mixu (pouze jedna dvojice motorů nebo jen jeden motor)
-  #else
-    #if defined(MOTOR_T2) && defined(MOTOR_T1)
-      target_motor_t2 = rx_data.rc_data[0]; // Kanál 0 = plyn (vpřed / vzad)
-      target_motor_t1 = rx_data.rc_data[1]; // Kanál 1 = řízení (doleva / doprava)
-    #elif defined(MOTOR_T2) && defined(MOTOR_T4)
-      target_motor_t2 = rx_data.rc_data[0];
-      target_motor_t4 = rx_data.rc_data[1];
-    #elif defined(MOTOR_T1) && defined(MOTOR_T4)
-      target_motor_t1 = rx_data.rc_data[0];
-      target_motor_t4 = rx_data.rc_data[1];
-    // Tato sekce se spustí, pouze pokud model nemá žádnou dvojici motorů (jednomotorové modely)
-    #else
-      #if defined(MOTOR_T2)
-        target_motor_t2 = rx_data.rc_data[0]; // Kanál 0 = plyn (vpřed / vzad)
-      #endif
+    #if defined(MOTOR_T1)
+      int16_t target_motor_t1 = MID_CONTROL_VAL;
+    #endif
+    #if defined(MOTOR_T4)
+      int16_t target_motor_t4 = MID_CONTROL_VAL;
+    #endif
+    
+    // Bezpečné načtení kanálů motorů posunutých až za serva
+    int16_t motor_val_ch0 = rx_data.rc_data[NUM_SERVOS + 0]; // 1. kanál motoru
+    //int16_t motor_val_ch1 = rx_data.rc_data[NUM_SERVOS + 1]; // 2. kanál motoru
+    int16_t motor_val_ch1 = (NUM_MOTORS > 1) ? rx_data.rc_data[NUM_SERVOS + 1] : MID_CONTROL_VAL; // 2. kanál motoru
+    
+    //========================
+    // Tankový / Arkádový mix
+    //========================
+    #if defined(MIX_TANK)
+      // Převod vstupů na odchylky se znaménkem (-500 až +500)
+      int16_t steering = motor_val_ch0 - MID_CONTROL_VAL; // 1. kanál motorů = řízení (doleva / doprava)
+      int16_t throttle = motor_val_ch1 - MID_CONTROL_VAL; // 2. kanál motorů = plyn   (vpřed / vzad)
+      
+      // Výpočet arkádového mixu pro levý a pravý pás
+      motor_val_ch0 = MID_CONTROL_VAL + throttle + steering; // Levý pás
+      motor_val_ch1 = MID_CONTROL_VAL + throttle - steering; // Pravý pás
+    #endif
+    
+    // Přiřazení hodnot aktivním motorům (první motor dostane motor_val_ch0, druhý motor_val_ch1)
+    #if defined(MOTOR_T2)
+      target_motor_t2 = motor_val_ch0;
       #if defined(MOTOR_T1)
-        target_motor_t1 = rx_data.rc_data[0];
+        target_motor_t1 = motor_val_ch1;
+      #elif defined(MOTOR_T4)
+        target_motor_t4 = motor_val_ch1;
       #endif
+    #elif defined(MOTOR_T1)
+      target_motor_t1 = motor_val_ch0;
       #if defined(MOTOR_T4)
-        target_motor_t4 = rx_data.rc_data[0];
+        target_motor_t4 = motor_val_ch1;
       #endif
+    #elif defined(MOTOR_T4)
+      target_motor_t4 = motor_val_ch0;
     #endif
-  #endif // Konec MIX_TANK
+    
+    //====================================
+    // Samotná aktualizace výstupů motorů
+    //====================================
+    #if defined(MOTOR_T2)
+      update_single_motor(target_motor_t2, PIN_T2_FWD, PIN_T2_REW, reaction_motor_t2, max_fwd_motor_t2, max_rev_motor_t2, brake_motor_t2);
+    #endif
+    #if defined(MOTOR_T1)
+      update_single_motor(target_motor_t1, PIN_T1_FWD, PIN_T1_REW, reaction_motor_t1, max_fwd_motor_t1, max_rev_motor_t1, brake_motor_t1);
+    #endif
+    #if defined(MOTOR_T4)
+      update_single_motor(target_motor_t4, PIN_T4_FWD, PIN_T4_REW, reaction_motor_t4, max_fwd_motor_t4, max_rev_motor_t4, brake_motor_t4);
+    #endif
+  #endif // Konec NUM_MOTORS > 0
+}
+
+
+
   
-  //********************
+  
+  
+  
+  
+  
+  //======================
   // Motor / Timer 2
-  //********************
-  #if defined(MOTOR_T2)
+  //======================
+  /*#if defined(MOTOR_T2)
     int16_t val_motor_t2 = 0;
     
     // Jízda vpřed
@@ -185,9 +221,9 @@ void motor_control()
     }
   #endif // Konec MOTOR_T2
   
-  //********************
+  //====================
   // Motor / Timer 1
-  //********************
+  //====================
   #if defined(MOTOR_T1)
     int16_t val_motor_t1 = 0;
     
@@ -215,9 +251,9 @@ void motor_control()
     }
   #endif // Konec MOTOR_T1
   
-  //*************************************
+  //=====================================
   // Motor / Timer 4 (pouze ATmega328PB)
-  //*************************************
+  //=====================================
   #if defined(MOTOR_T4)
     int16_t val_motor_t4 = 0;
     
@@ -244,4 +280,4 @@ void motor_control()
       analogWrite(PIN_T4_REW, brake_motor_t4);
     }
   #endif // Konec MOTOR_T4
-}
+}*/
