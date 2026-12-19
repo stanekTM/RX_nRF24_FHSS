@@ -134,9 +134,10 @@ void motor_control()
     #endif
     
     // Bezpečné načtení kanálů motorů posunutých až za serva
-    int16_t motor_val_ch0 = rx_data.rc_data[NUM_SERVOS + 0]; // 1. kanál motoru
-    //int16_t motor_val_ch1 = rx_data.rc_data[NUM_SERVOS + 1]; // 2. kanál motoru
-    int16_t motor_val_ch1 = (NUM_MOTORS > 1) ? rx_data.rc_data[NUM_SERVOS + 1] : MID_CONTROL_VAL; // 2. kanál motoru
+    int16_t motor_val_ch0 = rx_data.rc_data[NUM_SERVOS + 0];   // 1. kanál motoru
+    #if NUM_MOTORS > 1
+      int16_t motor_val_ch1 = rx_data.rc_data[NUM_SERVOS + 1]; // 2. kanál motoru
+    #endif
     
     //========================
     // Tankový / Arkádový mix

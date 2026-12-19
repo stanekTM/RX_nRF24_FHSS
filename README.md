@@ -61,7 +61,7 @@ const uint8_t servo_pins[] = {2, 3, ...}; // Selection of output pins for connec
 
 #define NUM_MOTORS // Number of connected motors (1 to 2)
 
-#define MIX_TANK   // Enables tank / arcade mix for two motors
+#define MIX_TANK // Enables Tank / Arcade mix for two motors
 
 #define TIMER.._30HZ to 31250HZ // Sets timer PWM frequency according to motor type
 
