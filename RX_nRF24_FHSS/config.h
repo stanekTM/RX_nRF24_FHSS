@@ -13,13 +13,13 @@ Receiver configuration description (see examples below)
 #define PIN_BATTERY_A1  A7 - Custom analog pin for battery A1 (default is A6, only A5 or A7 available)
 #define PIN_BATTERY_A2  A6 - Custom analog pin for battery A2 (default is A7, only A5 or A6 available)
 
-#define BATT_VOLTAGE_A1       4.2  - Maximum rated voltage of battery A1 (e.g., 1S LiPo)
-#define MONITORED_VOLTAGE_A1  3.45 - Minimum voltage of battery A1 to trigger alarm
+#define BATTERY_VOLTAGE_A1    4.2  - Maximum rated voltage of the A1 receiver battery (e.g., 1S LiPo)
+#define MONITORED_VOLTAGE_A1  3.45 - Minimum voltage of receiver battery A1 for triggering the alarm
 
 If the profile also uses a second battery, add:
 #define BATTERY_A2                - Enables measurement of the second battery A2
-#define BATT_VOLTAGE_A2       8.4 - Maximum rated voltage of battery A2 (e.g., 2S LiPo)
-#define MONITORED_VOLTAGE_A2  6.9 - Minimum voltage of battery A2 to trigger alarm
+#define BATTERY_VOLTAGE_A2    8.4 - Maximum rated voltage of the A2 receiver battery (e.g., 2S LiPo)
+#define MONITORED_VOLTAGE_A2  6.9 - Minimum voltage of receiver battery A2 for triggering the alarm
 
 #define SERVO                             - Enables servo outputs (up to 14 servos, ATmega328PB only)
 const uint8_t servo_pins[] = {2, 3, ...}; - Selection of output pins for connected servos
@@ -50,7 +50,7 @@ Setting motor limits in % (0 to 100)
 // Glider Let L-13 Blaník (4 servos)
 //===================================
 #if defined(BLANIK_L13)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define SERVO
   const uint8_t servo_pins[] = {2, 3, 4, 5};
@@ -62,7 +62,7 @@ Setting motor limits in % (0 to 100)
 #if defined(FERARI_F40)
   #define PIN_LED  13
   #define PIN_BATTERY_A1  A7
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define SERVO
   const uint8_t servo_pins[] = {9}; // Except for pins 3, 11
@@ -82,7 +82,7 @@ Setting motor limits in % (0 to 100)
 #if defined(BUGGY_1_32)
   #define PIN_LED  2
   #define PIN_BATTERY_A1  A7
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define NUM_MOTORS  2
   
@@ -106,7 +106,7 @@ Setting motor limits in % (0 to 100)
 //=====================================
 #if defined(EACHINE_MONSTER)
   #define PIN_LED  2
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define MIX_TANK
   #define NUM_MOTORS  2
@@ -137,7 +137,7 @@ Setting motor limits in % (0 to 100)
 // Up to 12 servos
 //===================
 #if defined(SERVO_P)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define SERVO
   const uint8_t servo_pins[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
@@ -147,7 +147,7 @@ Setting motor limits in % (0 to 100)
 // 2 motors (option to mixing)
 //=============================
 #if defined(MOTOR_T2_T1)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   //#define MIX_TANK
   #define NUM_MOTORS  2
@@ -171,7 +171,7 @@ Setting motor limits in % (0 to 100)
 // 1 motor + up to 12 servos
 //===========================
 #if defined(MOTOR_T2_SERVO)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define SERVO
   const uint8_t servo_pins[] = {0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 12, 13}; // Except for pins 3, 11
@@ -197,7 +197,7 @@ Setting motor limits in % (0 to 100)
 // Up to 14 servos
 //====================
 #if defined(SERVO_PB)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define SERVO
   const uint8_t servo_pins[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
@@ -207,7 +207,7 @@ Setting motor limits in % (0 to 100)
 // 2 motors (option to mixing)
 //=============================
 #if defined(MOTOR_T1_T4)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   //#define MIX_TANK
   #define NUM_MOTORS  2
@@ -231,7 +231,7 @@ Setting motor limits in % (0 to 100)
 // 2 motors (option to mixing)
 //=============================
 #if defined(MOTOR_T2_T4)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   //#define MIX_TANK
   #define NUM_MOTORS  2
@@ -255,7 +255,7 @@ Setting motor limits in % (0 to 100)
 // 2 motors (option to mixing) + up to 10 servos
 //===============================================
 #if defined(MOTOR_T2_T4_SERVO)
-  #define BATT_VOLTAGE_A1  4.2
+  #define BATTERY_VOLTAGE_A1  4.2
   #define MONITORED_VOLTAGE_A1  3.45
   #define SERVO
   const uint8_t servo_pins[] = {0, 4, 5, 6, 7, 8, 9, 10, 12, 13}; // Except for pins 1, 2, 3, 11

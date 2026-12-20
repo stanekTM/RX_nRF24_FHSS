@@ -127,6 +127,8 @@ void calculate_rssi_link()
     // Počet úspěšně přijatých paketů (0–100) udává přímo kvalitu signálu v procentech
     tx_telemetry_data.rssi = (uint8_t)filtered_rssi; // Zápis vyhlazeného RSSI do telemetrie zpětné vazby
     
+    //tx_telemetry_data.rssi = packet_counter; // Zápis nevyhlazeného RSSI do telemetrie zpětné vazby
+    
     packet_counter = 0; // Vynulování počítadla pro další měřicí cyklus
   }
 }

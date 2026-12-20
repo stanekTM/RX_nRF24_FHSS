@@ -28,7 +28,7 @@ void read_batt()
     tx_telemetry_data.batt_A1 = filtered_A1 >> 2;
     
     // Pokud napětí A1 klesne pod nastavenou mez, označíme baterii jako vybitou
-    if (tx_telemetry_data.batt_A1 <= (256.0 / BATT_VOLTAGE_A1) * MONITORED_VOLTAGE_A1)
+    if (tx_telemetry_data.batt_A1 <= (256.0 / BATTERY_VOLTAGE_A1) * MONITORED_VOLTAGE_A1)
     {
       is_low_now = true; // Nastaví příznak poklesu napětí (spustí odpočet pro uzamčení alarmu)
     }
@@ -46,7 +46,7 @@ void read_batt()
       tx_telemetry_data.batt_A2 = filtered_A2 >> 2;
       
       // Pokud napětí A2 klesne pod nastavenou mez, označíme baterii jako vybitou
-      if (tx_telemetry_data.batt_A2 <= (256.0 / BATT_VOLTAGE_A2) * MONITORED_VOLTAGE_A2)
+      if (tx_telemetry_data.batt_A2 <= (256.0 / BATTERY_VOLTAGE_A2) * MONITORED_VOLTAGE_A2)
       {
         is_low_now = true; // Nastaví příznak poklesu napětí (spustí odpočet pro uzamčení alarmu)
       }
