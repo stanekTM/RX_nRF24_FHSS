@@ -47,6 +47,7 @@ uint32_t signal_loss_timeout = 0;
 // Měření kvality signálu RSSI
 uint32_t rssi_timer = 0;    // Časovač měření RSSI
 uint8_t packet_counter = 0; // Počítadlo úspěšně přijatých paketů
+uint16_t filtered_rssi = 0; // Vyhlazená hodnota RSSI (EMA filtr)
 
 //**************************************
 // Pomocná funkce pro blikání LED diody

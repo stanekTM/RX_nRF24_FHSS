@@ -95,7 +95,8 @@ void manage_rf_link()
       
       set_fail_safe(); // Nastavit nouzové polohy
       
-      tx_telemetry_data.rssi = 0; // Při totálním výpadku signálu vynutíme nulu
+      tx_telemetry_data.rssi = 0; // Při totálním výpadku signálu vynulujeme
+      filtered_rssi = 0;          // Vynulujeme filtr, aby po obnovení signálu začal načisto
     }
     
     blink(PIN_LED, 100); // Krizový stav: LED bliká rychle (0.1 s)
@@ -118,8 +119,13 @@ void calculate_rssi_link()
     // Pojistka proti překročení 100 %
     if (packet_counter > 100) packet_counter = 100;
     
+    // Rychlý EMA filtr (váha 3/4 stará + 1/4 nová) pouze zklidní ostré skoky bez zpoždění reakce
+    if (filtered_rssi == 0) filtered_rssi = packet_counter;
+    // Přičtení + 3 před posunem >> 2 zajistí, že se filtr při plném signálu vyšplhá až na čistých 100 %
+    else filtered_rssi = ((filtered_rssi * 3) + packet_counter + 3) >> 2;
+    
     // Počet úspěšně přijatých paketů (0–100) udává přímo kvalitu signálu v procentech
-    tx_telemetry_data.rssi = packet_counter; // Zápis RSSI do telemetrie zpětné vazby
+    tx_telemetry_data.rssi = (uint8_t)filtered_rssi; // Zápis vyhlazeného RSSI do telemetrie zpětné vazby
     
     packet_counter = 0; // Vynulování počítadla pro další měřicí cyklus
   }

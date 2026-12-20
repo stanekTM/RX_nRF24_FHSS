@@ -3,7 +3,7 @@
 //***********************
 void read_batt()
 {
-  static uint8_t low_batt_counter = 0; // Počítadlo po sobě jdoucích nízkých měření (uchovává hodnotu mezi průchody)
+  static uint8_t low_batt_counter = 0; // Počítadlo po sobě jdoucích nízkých měření
   static uint16_t filtered_A1 = 0;   // Vyhlazená hodnota ADC pro baterii A1 (EMA filtr)
   #if defined(BATTERY_A2)
     static uint16_t filtered_A2 = 0; // Vyhlazená hodnota ADC pro baterii A2 (EMA filtr)
@@ -16,13 +16,13 @@ void read_batt()
     
     bool is_low_now = false; // Příznak poklesu napětí baterií
     
-    // Měření baterie A1
+    // Měření baterie A1 (EMA filtr)
     uint16_t raw_A1 = analogRead(PIN_BATTERY_A1);
     if (filtered_A1 == 0) filtered_A1 = raw_A1; // První vzorek po zapnutí načteme hned bez zpoždění
-    //else filtered_A1 = ((filtered_A1 * 3) + raw_A1) >> 2;  // Rychlý EMA filtr (váha 3/4 stará + 1/4 nová)
-    //else filtered_A1 = ((filtered_A1 * 7) + raw_A1) >> 3;  // Vyvážený EMA filtr (váha 7/8 stará + 1/8 nová)
-    //else filtered_A1 = ((filtered_A1 * 15) + raw_A1) >> 4; // Silný EMA filtr (váha 15/16 stará + 1/16 nová)
-    else filtered_A1 = ((filtered_A1 * 31) + raw_A1) >> 5; // Extra silný EMA filtr (váha 31/32 stará + 1/32 nová)
+    //else filtered_A1 = ((filtered_A1 * 3) + raw_A1 + 2) >> 2;   // Rychlý EMA filtr (váha 3/4 stará + 1/4 nová)
+    //else filtered_A1 = ((filtered_A1 * 7) + raw_A1 + 4) >> 3;   // Vyvážený EMA filtr (váha 7/8 stará + 1/8 nová)
+    //else filtered_A1 = ((filtered_A1 * 15) + raw_A1 + 8) >> 4;  // Silný EMA filtr (váha 15/16 stará + 1/16 nová)
+    else filtered_A1 = ((filtered_A1 * 31) + raw_A1 + 16) >> 5; // Extra silný EMA filtr (váha 31/32 stará + 1/32 nová)
     
     // Převede 10-bit ADC rozsah (0 až 1023) na 8-bit rozsah telemetrie (0 až 255)
     tx_telemetry_data.batt_A1 = filtered_A1 >> 2;
@@ -33,14 +33,14 @@ void read_batt()
       is_low_now = true; // Nastaví příznak poklesu napětí (spustí odpočet pro uzamčení alarmu)
     }
     
-    // Měření baterie A2
+    // Měření baterie A2 (EMA filtr)
     #if defined(BATTERY_A2)
       uint16_t raw_A2 = analogRead(PIN_BATTERY_A2);
       if (filtered_A2 == 0) filtered_A2 = raw_A2; // První vzorek po zapnutí načteme hned bez zpoždění
-      //else filtered_A2 = ((filtered_A2 * 3) + raw_A2) >> 2;  // Rychlý EMA filtr (váha 3/4 stará + 1/4 nová)
-      //else filtered_A2 = ((filtered_A2 * 7) + raw_A2) >> 3;  // Vyvážený EMA filtr (váha 7/8 stará + 1/8 nová)
-      //else filtered_A2 = ((filtered_A2 * 15) + raw_A2) >> 4; // Silný EMA filtr (váha 15/16 stará + 1/16 nová)
-      else filtered_A2 = ((filtered_A2 * 31) + raw_A2) >> 5; // Extra silný EMA filtr (váha 31/32 stará + 1/32 nová)
+      //else filtered_A2 = ((filtered_A2 * 3) + raw_A2 + 2) >> 2;   // Rychlý EMA filtr (váha 3/4 stará + 1/4 nová)
+      //else filtered_A2 = ((filtered_A2 * 7) + raw_A2 + 4) >> 3;   // Vyvážený EMA filtr (váha 7/8 stará + 1/8 nová)
+      //else filtered_A2 = ((filtered_A2 * 15) + raw_A2 + 8) >> 4;  // Silný EMA filtr (váha 15/16 stará + 1/16 nová)
+      else filtered_A2 = ((filtered_A2 * 31) + raw_A2 + 16) >> 5; // Extra silný EMA filtr (váha 31/32 stará + 1/32 nová)
       
       // Převede 10-bit ADC rozsah (0 až 1023) na 8-bit rozsah telemetrie (0 až 255)
       tx_telemetry_data.batt_A2 = filtered_A2 >> 2;
