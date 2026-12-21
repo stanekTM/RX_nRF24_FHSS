@@ -9,6 +9,9 @@ void read_batt()
     static uint16_t filtered_A2 = 0; // Vyhlazená hodnota ADC pro baterii A2 (EMA filtr)
   #endif
   
+  // Pojistka po startu: Prvních 2000 ms neaktivujeme alarm (nabití filtračního kondenzátoru děliče)
+  if (millis() < 2000) return;
+  
   // Měření každých 100 ms pro plynulý EMA filtr (10 vzorků za sekundu)
   if (millis() - batt_timer >= 100)
   {
@@ -53,7 +56,7 @@ void read_batt()
     #endif
     
     // Uzamkne alarm až při 20 po sobě jdoucích nízkých měřeních (20 × 100 ms = 2 sekundy pod mezí)
-    // 10: Okamžitý alarm při prvním poklesu.
+    // 10: Rychlejší alarm (1 sekunda pod mezí)
     // 20: Vyvážený kompromis, který spolehlivě odfiltruje krátké proudové špičky při akceleraci.
     // 30 až 50: Silnější filtrace pro modely s velkým odběrem
     if (is_low_now)
