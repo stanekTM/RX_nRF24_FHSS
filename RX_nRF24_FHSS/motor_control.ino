@@ -26,9 +26,7 @@ void motor_init()
     
     // Celočíselný přepočet z % na rozsah 0 až 255
     reaction_motor_t2 = (REACTION_MOTOR_T2 * 255) / 100;
-    max_fwd_motor_t2  = (MAX_FWD_MOTOR_T2 * 255) / 100;
-    max_rev_motor_t2  = (MAX_REV_MOTOR_T2 * 255) / 100;
-    brake_motor_t2    = (BRAKE_MOTOR_T2 * 255) / 100;
+    brake_motor_t2 = (BRAKE_MOTOR_T2 * 255) / 100;
   #endif // Konec MOTOR_T2
   
   // Motor / Timer 1
@@ -54,9 +52,7 @@ void motor_init()
     
     // Celočíselný přepočet z % na rozsah 0 až 255
     reaction_motor_t1 = (REACTION_MOTOR_T1 * 255) / 100;
-    max_fwd_motor_t1  = (MAX_FWD_MOTOR_T1 * 255) / 100;
-    max_rev_motor_t1  = (MAX_REV_MOTOR_T1 * 255) / 100;
-    brake_motor_t1    = (BRAKE_MOTOR_T1 * 255) / 100;
+    brake_motor_t1 = (BRAKE_MOTOR_T1 * 255) / 100;
   #endif // Konec MOTOR_T1
   
   // Motor / Timer 4 (pouze ATmega328PB)
@@ -82,31 +78,72 @@ void motor_init()
     
     // Celočíselný přepočet z % na rozsah 0 až 255
     reaction_motor_t4 = (REACTION_MOTOR_T4 * 255) / 100;
-    max_fwd_motor_t4  = (MAX_FWD_MOTOR_T4 * 255) / 100;
-    max_rev_motor_t4  = (MAX_REV_MOTOR_T4 * 255) / 100;
-    brake_motor_t4    = (BRAKE_MOTOR_T4 * 255) / 100;
+    brake_motor_t4 = (BRAKE_MOTOR_T4 * 255) / 100;
   #endif // Konec MOTOR_T4
 }
 
-//*************************************************
-// Pomocná funkce pro zápis PWM na konkrétní motor
-//*************************************************
-void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, 
-                         uint8_t reaction, uint8_t max_fwd, uint8_t max_rev, uint8_t brake)
+//**********************************************************************************************************
+// Pomocná funkce pro zápis PWM na konkrétní motor (optimalizovaná pro 8-bit AVR)
+//**********************************************************************************************************
+/*void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, uint8_t reaction, uint8_t brake)
 {
+  // Zastropování vstupu na 1000 až 2000 us (řeší přetečení z MIX_TANK)
+  target = constrain(target, MIN_CONTROL_VAL, MAX_CONTROL_VAL);
+  
   // Jízda vpřed
   if (target > MID_CONTROL_VAL + DEAD_ZONE)
   {
-    int16_t val = map(target, MID_CONTROL_VAL + DEAD_ZONE, MAX_CONTROL_VAL, reaction, max_fwd);
-    analogWrite(pin_fwd, constrain(val, reaction, max_fwd));
-    digitalWrite(pin_rew, LOW);
+    uint8_t val = map(target, MID_CONTROL_VAL + DEAD_ZONE, MAX_CONTROL_VAL, reaction, 255);
+    analogWrite(pin_rew, 0); // Nejprve vypneme opačný směr (ochrana H-můstku proti zkratu)
+    analogWrite(pin_fwd, val);
   }
   // Jízda vzad
   else if (target < MID_CONTROL_VAL - DEAD_ZONE)
   {
-    int16_t val = map(target, MID_CONTROL_VAL - DEAD_ZONE, MIN_CONTROL_VAL, reaction, max_rev);
-    analogWrite(pin_rew, constrain(val, reaction, max_rev));
-    digitalWrite(pin_fwd, LOW);
+    uint8_t val = map(target, MID_CONTROL_VAL - DEAD_ZONE, MIN_CONTROL_VAL, reaction, 255);
+    analogWrite(pin_fwd, 0); // Nejprve vypneme opačný směr (ochrana H-můstku proti zkratu)
+    analogWrite(pin_rew, val);
+  }
+  // Volnoběh / Brzda
+  else
+  {
+    analogWrite(pin_fwd, brake);
+    analogWrite(pin_rew, brake);
+  }
+}*/
+
+//**********************************************************************************************************
+// Pomocná funkce pro zápis PWM na konkrétní motor (16-bit optimalizace bez 32-bit map)
+//**********************************************************************************************************
+void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, uint8_t reaction, uint8_t brake)
+{
+  // Zastropování vstupu na 1000 až 2000 us (řeší přetečení z MIX_TANK)
+  target = constrain(target, MIN_CONTROL_VAL, MAX_CONTROL_VAL);
+  
+  // Konstanta vstupního rozsahu od mrtvé zóny po maximum (předpočítá se při kompilaci)
+  const uint16_t IN_RANGE = MAX_CONTROL_VAL - (MID_CONTROL_VAL + DEAD_ZONE);
+  
+  // Jízda vpřed
+  if (target > MID_CONTROL_VAL + DEAD_ZONE)
+  {
+    // Čistá výchylka páčky od okraje mrtvé zóny (0 až 490 us)
+    uint16_t delta = target - (MID_CONTROL_VAL + DEAD_ZONE);
+    // Bitový posun >> 1 udrží mezisoučet pod 65535 (16-bit uint16_t místo pomalého 32-bit long)
+    uint8_t val = reaction + (((delta >> 1) * (255 - reaction)) / (IN_RANGE >> 1));
+    
+    analogWrite(pin_rew, 0); // Nejprve vypneme opačný směr (ochrana H-můstku proti zkratu)
+    analogWrite(pin_fwd, val);
+  }
+  // Jízda vzad
+  else if (target < MID_CONTROL_VAL - DEAD_ZONE)
+  {
+    // Čistá výchylka páčky od okraje mrtvé zóny (0 až 490 us)
+    uint16_t delta = (MID_CONTROL_VAL - DEAD_ZONE) - target;
+    // Bitový posun >> 1 udrží mezisoučet pod 65535 (16-bit uint16_t místo pomalého 32-bit long)
+    uint8_t val = reaction + (((delta >> 1) * (255 - reaction)) / (IN_RANGE >> 1));
+    
+    analogWrite(pin_fwd, 0); // Nejprve vypneme opačný směr (ochrana H-můstku proti zkratu)
+    analogWrite(pin_rew, val);
   }
   // Volnoběh / Brzda
   else
@@ -155,16 +192,16 @@ void motor_control()
     // Přiřazení hodnot aktivním motorům (první motor dostane motor_val_ch0, druhý motor_val_ch1)
     #if defined(MOTOR_T2)
       target_motor_t2 = motor_val_ch0;
-      #if defined(MOTOR_T1)
-        target_motor_t1 = motor_val_ch1;
-      #elif defined(MOTOR_T4)
-        target_motor_t4 = motor_val_ch1;
-      #endif
+    #if defined(MOTOR_T1)
+      target_motor_t1 = motor_val_ch1;
+    #elif defined(MOTOR_T4)
+      target_motor_t4 = motor_val_ch1;
+    #endif
     #elif defined(MOTOR_T1)
       target_motor_t1 = motor_val_ch0;
-      #if defined(MOTOR_T4)
-        target_motor_t4 = motor_val_ch1;
-      #endif
+    #if defined(MOTOR_T4)
+      target_motor_t4 = motor_val_ch1;
+    #endif
     #elif defined(MOTOR_T4)
       target_motor_t4 = motor_val_ch0;
     #endif
@@ -173,13 +210,13 @@ void motor_control()
     // Samotná aktualizace výstupů motorů
     //====================================
     #if defined(MOTOR_T2)
-      update_single_motor(target_motor_t2, PIN_T2_FWD, PIN_T2_REW, reaction_motor_t2, max_fwd_motor_t2, max_rev_motor_t2, brake_motor_t2);
+      update_single_motor(target_motor_t2, PIN_T2_FWD, PIN_T2_REW, reaction_motor_t2, brake_motor_t2);
     #endif
     #if defined(MOTOR_T1)
-      update_single_motor(target_motor_t1, PIN_T1_FWD, PIN_T1_REW, reaction_motor_t1, max_fwd_motor_t1, max_rev_motor_t1, brake_motor_t1);
+      update_single_motor(target_motor_t1, PIN_T1_FWD, PIN_T1_REW, reaction_motor_t1, brake_motor_t1);
     #endif
     #if defined(MOTOR_T4)
-      update_single_motor(target_motor_t4, PIN_T4_FWD, PIN_T4_REW, reaction_motor_t4, max_fwd_motor_t4, max_rev_motor_t4, brake_motor_t4);
+      update_single_motor(target_motor_t4, PIN_T4_FWD, PIN_T4_REW, reaction_motor_t4, brake_motor_t4);
     #endif
   #endif // Konec NUM_MOTORS > 0
 }

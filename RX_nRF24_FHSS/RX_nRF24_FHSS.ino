@@ -31,7 +31,7 @@ void calculate_rssi_link();
 void servo_init();
 void servo_control();
 void motor_init();
-void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, uint8_t reaction, uint8_t max_fwd, uint8_t max_rev, uint8_t brake);
+void update_single_motor(int16_t target, uint8_t pin_fwd, uint8_t pin_rew, uint8_t reaction, uint8_t brake);
 void motor_control();
 void read_batt();
 void read_fail_safe_eeprom();

@@ -66,10 +66,8 @@ const uint8_t servo_pins[] = {2, 3, ...}; // Selection of output pins for connec
 #define TIMER.._30HZ to 31250HZ // Sets timer PWM frequency according to motor type
 
 // Setting motor limits in % (0 to 100)
-#define REACTION_MOTOR_T2 15  // Motor starting response. Prevents initial magnetic resistance of the rotor
-#define MAX_FWD_MOTOR_T2  100 // Maximum permitted power for the forward direction
-#define MAX_REV_MOTOR_T2  50  // Maximum permitted power for the reverse direction (e.g., safer reversing)
-#define BRAKE_MOTOR_T2    0   // Braking force during stopping (0 = idling, 100 = maximum brake)
+#define REACTION_MOTOR_T..  15 // Motor starting response. Prevents initial magnetic resistance of the rotor
+#define BRAKE_MOTOR_T..     0  // Braking force during stopping (0 = idling, 100 = maximum brake)
 ```
 
 ## Photo gallery and video samples

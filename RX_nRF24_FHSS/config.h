@@ -31,10 +31,8 @@ const uint8_t servo_pins[] = {2, 3, ...}; - Selection of output pins for connect
 #define TIMER.._30HZ to 31250HZ - Sets timer PWM frequency according to motor type
 
 Setting motor limits in % (0 to 100)
-#define REACTION_MOTOR    15  - Motor starting response. Prevents initial magnetic resistance of the rotor
-#define MAX_FWD_MOTOR_T2  100 - Maximum permitted power for the forward direction
-#define MAX_REV_MOTOR_T2  50  - Maximum permitted power for the reverse direction (e.g., safer reversing)
-#define BRAKE_MOTOR_T2    0   - Braking force during stopping (0 = idling, 100 = maximum brake)
+#define REACTION_MOTOR_T..  15 - Motor starting response. Prevents initial magnetic resistance of the rotor
+#define BRAKE_MOTOR_T..     0  - Braking force during stopping (0 = idling, 100 = maximum brake)
 ***********************************************************************************************************
 */
 
@@ -71,8 +69,6 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_122HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     0
 #endif
 
@@ -89,15 +85,11 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_31250HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     0
   
   #define MOTOR_T1
   #define TIMER1_31250HZ
   #define REACTION_MOTOR_T1  0
-  #define MAX_FWD_MOTOR_T1   100
-  #define MAX_REV_MOTOR_T1   100
   #define BRAKE_MOTOR_T1     0
 #endif
 
@@ -114,15 +106,11 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_31250HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     100
   
   #define MOTOR_T1
   #define TIMER1_31250HZ
   #define REACTION_MOTOR_T1  0
-  #define MAX_FWD_MOTOR_T1   100
-  #define MAX_REV_MOTOR_T1   100
   #define BRAKE_MOTOR_T1     100
 #endif
 
@@ -155,15 +143,11 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_31250HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     0
   
   #define MOTOR_T1
   #define TIMER1_31250HZ
   #define REACTION_MOTOR_T1  0
-  #define MAX_FWD_MOTOR_T1   100
-  #define MAX_REV_MOTOR_T1   100
   #define BRAKE_MOTOR_T1     0
 #endif
 
@@ -180,8 +164,6 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_31250HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     0
 #endif
 
@@ -215,14 +197,11 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T1
   #define TIMER1_31250HZ
   #define REACTION_MOTOR_T1  0
-  #define MAX_FWD_MOTOR_T1   100
-  #define MAX_REV_MOTOR_T1   100
   #define BRAKE_MOTOR_T1     0
   
   #define MOTOR_T4
   #define TIMER4_31250HZ
   #define REACTION_MOTOR_T4  0
-  #define MAX_FWD_MOTOR_T4   100
   #define MAX_REV_MOTOR_T4   100
   #define BRAKE_MOTOR_T4     0
 #endif
@@ -239,14 +218,11 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_31250HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     0
   
   #define MOTOR_T4
   #define TIMER4_31250HZ
   #define REACTION_MOTOR_T4  0
-  #define MAX_FWD_MOTOR_T4   100
   #define MAX_REV_MOTOR_T4   100
   #define BRAKE_MOTOR_T4     0
 #endif
@@ -265,14 +241,11 @@ Setting motor limits in % (0 to 100)
   #define MOTOR_T2
   #define TIMER2_31250HZ
   #define REACTION_MOTOR_T2  0
-  #define MAX_FWD_MOTOR_T2   100
-  #define MAX_REV_MOTOR_T2   100
   #define BRAKE_MOTOR_T2     0
   
   #define MOTOR_T4
   #define TIMER4_31250HZ
   #define REACTION_MOTOR_T4  0
-  #define MAX_FWD_MOTOR_T4   100
   #define MAX_REV_MOTOR_T4   100
   #define BRAKE_MOTOR_T4     0
 #endif
@@ -309,20 +282,14 @@ const uint8_t num_rc_channels = NUM_SERVOS + NUM_MOTORS;
 // Proměnné pro přepočet limitů motoru z %
 #if defined(MOTOR_T2)
   uint8_t reaction_motor_t2;
-  uint8_t max_fwd_motor_t2;
-  uint8_t max_rev_motor_t2;
   uint8_t brake_motor_t2;
 #endif
 #if defined(MOTOR_T1)
   uint8_t reaction_motor_t1;
-  uint8_t max_fwd_motor_t1;
-  uint8_t max_rev_motor_t1;
   uint8_t brake_motor_t1;
 #endif
 #if defined(MOTOR_T4)
   uint8_t reaction_motor_t4;
-  uint8_t max_fwd_motor_t4;
-  uint8_t max_rev_motor_t4;
   uint8_t brake_motor_t4;
 #endif
 
